@@ -10,7 +10,9 @@ CampusHub hỗ trợ mua bán, cho thuê đồ và giao nhận qua tủ thông m
 
 Proxy ngoài chuyển yêu cầu tới Nginx. Nginx phục vụ giao diện từ volume frontend_dist và chuyển /api/ tới backend.
 
-[Báo cáo và bảng kiểm thử](srs/docs/README.md) · [Tải video mô phỏng tủ trên web · WebM · 12 s](https://github.com/canhhocit/CampusHub-Frontend/raw/refs/heads/main/docs/media/locker.webm)
+[Báo cáo và bảng kiểm thử](srs/docs/README.md)
+
+![Mô phỏng trên web · Chọn ngăn B03, nhập PIN mẫu, đặt đồ rồi đóng cửa](https://raw.githubusercontent.com/canhhocit/CampusHub-Frontend/main/docs/media/locker.gif)
 
 ## Kiến trúc triển khai
 
