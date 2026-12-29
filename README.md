@@ -6,6 +6,12 @@ CampusHub hỗ trợ mua bán, cho thuê đồ và giao nhận qua tủ thông m
 
 [Chuẩn bị](#chuẩn-bị) · [Khởi động](#khởi-động) · [Thanh toán](#thanh-toán-và-đối-soát-payos) · [Xử lý sự cố](#xử-lý-sự-cố) · [Tài liệu thiết kế](#tài-liệu-thiết-kế)
 
+![Trình duyệt → Nginx → Spring Boot](docs/media/flow.svg)
+
+Proxy ngoài chuyển yêu cầu tới Nginx. Nginx phục vụ giao diện từ volume frontend_dist và chuyển /api/ tới backend.
+
+[Báo cáo và bảng kiểm thử](srs/docs/README.md) · [Tải video mô phỏng tủ trên web · WebM · 12 s](https://github.com/canhhocit/CampusHub-Frontend/raw/refs/heads/main/docs/media/locker.webm)
+
 ## Kiến trúc triển khai
 
 ```mermaid
