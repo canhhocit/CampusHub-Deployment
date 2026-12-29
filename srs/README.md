@@ -2,6 +2,8 @@
 
 **Bản dự thảo ngày 24/12/2026** · [Bản gốc 2.0](baseline-v2.0/README.md)
 
+[B?o c?o ki?m th? Word v? b?ng test case Excel ng?y 29/12/2026](docs/README.md)
+
 ## Tiền của một đơn đi đâu?
 
 | Tình huống | Trước V31 | Mục tiêu 3.0 |
