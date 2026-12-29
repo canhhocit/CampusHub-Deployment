@@ -1,0 +1,51 @@
+# Run with start-qa.ps1 and the dedicated .env.qa file.
+services:
+  postgres:
+    container_name: campushub-qa-postgres
+    volumes: !override [qa_postgres:/var/lib/postgresql/data]
+  mailpit:
+    image: axllent/mailpit:v1.22
+    container_name: campushub-qa-mailpit
+    ports: ["127.0.0.1:18025:8025"]
+    networks: [internal, external]
+  backend:
+    container_name: campushub-qa-backend
+    env_file: !reset []
+    environment:
+      JWT_SECRET: ${QA_JWT:?Set QA_JWT}
+      PICKUP_ENCRYPTION_KEY: ${QA_PICKUP:?Set QA_PICKUP}
+      SELF_PING_ENABLED: "false"
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      MAIL_AUTH: "false"
+      MAIL_STARTTLS: "false"
+      ADMIN_EMAIL: ""
+      ADMIN_PASSWORD: ""
+      APP_FINANCE_DESTINATION: ""
+      APP_FINANCE_REQUESTERS: ""
+      APP_FINANCE_APPROVERS: ""
+      APP_FINANCE_RECONCILERS: ""
+      FRONTEND_URL: http://127.0.0.1:18080
+      CORS_ALLOWED_ORIGINS: http://127.0.0.1:18080
+    networks: !override [internal]
+  ocr:
+    container_name: campushub-qa-ocr
+    # Leave headroom for PaddleOCR and face models loaded in the same QA worker.
+    deploy:
+      resources:
+        limits:
+          memory: 1536m
+  mosquitto:
+    container_name: campushub-qa-mosquitto
+    ports: !reset []
+  frontend:
+    container_name: campushub-qa-frontend
+    build:
+      args:
+        VITE_API_BASE_URL: ""
+        VITE_GOOGLE_CLIENT_ID: ""
+  nginx:
+    container_name: campushub-qa-nginx
+    ports: !override ["127.0.0.1:18080:80"]
+volumes:
+  qa_postgres:

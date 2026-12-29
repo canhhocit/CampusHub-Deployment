@@ -38,7 +38,7 @@ Cài Docker Engine hoặc Docker Desktop với Compose v2. Theo mặc định, `
 | `nginx/nginx.conf`, `nginx/conf.d/` | Cấu hình proxy, SPA và đường dẫn `/nginx-health` |
 | `mosquitto/mosquitto.conf`, `mosquitto/config/passwd`, `mosquitto/certs/` | Cấu hình broker, tệp mật khẩu, `ca.crt`, `server.crt` và `server.key` |
 
-Nginx và Mosquitto dùng tệp gắn từ máy chủ. Bản clone repo này chưa bao gồm các tệp đó. `MQTT_ENABLED` điều khiển kết nối của backend. Khi chạy toàn bộ stack, Mosquitto vẫn cần chứng chỉ và mật khẩu. [Firmware mô phỏng ESP32](https://github.com/canhhocit/CampusHub-iot) dùng để kiểm thử thiết bị riêng.
+Nginx và Mosquitto dùng tệp gắn từ máy chủ. Thư mục [examples](examples/) có ba tệp cấu hình mẫu. Khi cài mới, chép chúng vào thư mục gốc theo cấu trúc trong bảng trên. Nếu máy chủ đã có cấu hình, đối chiếu trước khi thay đổi. Tự cấp chứng chỉ và tạo tệp mật khẩu Mosquitto cho từng môi trường. Giữ khóa và mật khẩu ngoài Git. `MQTT_ENABLED` điều khiển kết nối của backend. Khi chạy toàn bộ stack, Mosquitto vẫn cần chứng chỉ và mật khẩu. [Firmware mô phỏng ESP32](https://github.com/canhhocit/CampusHub-iot) dùng để kiểm thử thiết bị riêng.
 
 ### Cấu hình môi trường
 
@@ -58,6 +58,14 @@ if (-not (Test-Path ../CampusHub-Backend/.env)) {
 | `CampusHub-Backend/.env` | `JWT_SECRET`, `PICKUP_ENCRYPTION_KEY`, bộ khóa PayOS và cấu hình dịch vụ ngoài |
 
 Thay các giá trị mẫu trước khi chạy. Compose truyền cùng `OCR_API_KEY` cho cả backend và OCR, đồng thời đặt `OCR_SERVICE_URL=http://ocr:7860`. Với frontend cùng tên miền, để trống `VITE_API_BASE_URL`. Mọi biến `VITE_*` đều có thể xuất hiện trong bản build công khai.
+
+Xem [kế hoạch đồ án và kết quả kiểm thử](KE-HOACH-DO-AN.md) để theo dõi các bước nghiệm thu.
+
+### Khởi tạo quản trị viên
+
+Để trống `ADMIN_EMAIL` và `ADMIN_PASSWORD` nếu đã có tài khoản quản trị. Khi khởi tạo lần đầu, đặt cả hai trong tệp môi trường của Deployment và dùng mật khẩu riêng ít nhất 12 ký tự. Sau khi đăng nhập thành công, xóa hai giá trị khỏi cấu hình và tạo lại container backend. Thay đổi biến môi trường không cập nhật mật khẩu tài khoản cũ. Đổi mật khẩu đã dùng giá trị mẫu trước khi mở truy cập.
+
+Quyền chi doanh thu mặc định để trống. Xem [hướng dẫn phân quyền và đối soát](srs/van-hanh-v31.md) trước khi đặt các biến `APP_FINANCE_*`.
 
 ## Khởi động
 
@@ -84,6 +92,31 @@ Sao lưu PostgreSQL trước khi nâng cấp. Giữ lại khóa mã hóa mã nh�
 ## Thanh toán và đối soát PayOS
 
 Backend đọc cấu hình từ `CampusHub-Backend/.env`. Xem tên biến trong [tệp mẫu](https://github.com/canhhocit/CampusHub-Backend/blob/main/.env.example). Giữ khóa bí mật ở backend. Dùng cơ sở dữ liệu riêng cho thử nghiệm để tiền giả lập không trở thành số dư có thể rút thật.
+
+### Thay đổi từ V32 và V33
+
+Triển khai backend và frontend cùng phiên bản. Kiểm tra Flyway đã áp dụng đến V33. Không sửa checksum các bản cũ.
+
+- **V32.** Ảnh thẻ và selfie mới được ghi vào `identity_media` trong cùng giao dịch với hồ sơ. Chỉ Admin được đọc bằng `GET /api/v1/admin/identity-media/{id}`. Giao diện duyệt dùng token đăng nhập, thu hồi URL tạm khi đóng. Đường dẫn web `/verify-identity` vẫn hoạt động. API cũ `POST /api/v1/users/verify-identity` trả 410 khi gửi liên kết ngoài.
+- **Dữ liệu cũ.** V32 không sao chép hay thu hồi ảnh Cloudinary đã tải lên. Quy tắc cho tệp cục bộ cũ chỉ nhận dạng tiền tố `kyc-` trong `/uploads/images/`. Kiểm kê các bản cũ, quyền đọc bản sao lưu và thời hạn lưu trước khi sử dụng hồ sơ thật. Theo dõi dung lượng PostgreSQL vì mỗi lần gửi thành công lưu hai ảnh.
+- **V33.** `POST /api/v1/wallet/withdraw` nhận thêm `requestId` dạng UUID. Khi mất phản hồi, gửi lại cùng mã, số tiền, mã tài khoản nhận và mã giao dịch hoàn tiền. Kết quả là yêu cầu ban đầu. Thay nội dung với cùng mã trả 409. Phạm vi duy nhất là từng người dùng. Trình duyệt lưu mã tạm trong cùng tab cho đến khi có phản hồi thành công. Nếu đóng tab, chặn bộ nhớ trình duyệt hoặc dùng ứng dụng cũ, kiểm tra lịch sử trước khi gửi lại.
+
+### Chạy kiểm thử QA
+
+Chạy trong thư mục Deployment với stack `campushub-qa` đang hoạt động, web trên 127.0.0.1 cổng 18080 và Mailpit cổng 18025. Cài Python với requests, Pillow, Playwright và Chrome. Các bài thử dùng tài khoản mới và không cần mật khẩu demo.
+
+| Lệnh | Phạm vi | Lượt đăng ký |
+| --- | --- | --- |
+| `python -B check_private_media.py` | Quyền xem ảnh, thu hồi quyền trong phiên, Chrome và ảnh PNG tổng hợp | 2 |
+| `python -B check_withdrawal.py` | Yêu cầu đồng thời, hai Admin từ chối, đối chiếu ví và lịch sử trên PostgreSQL QA. Chỉ dùng chế độ thủ công | 3 |
+| `python -B check_withdraw_ui.py` | Mất phản hồi, tải lại cùng tab ở bốn chiều rộng. Chrome sử dụng API mô phỏng | 0 |
+| `python -B check_review_ui.py` | Chrome giả lập lỗi tải ảnh 403, thử lại và kiểm tra nút duyệt ở bốn chiều rộng | 0 |
+| `python -B check_identity.py` | Thẻ tổng hợp và luồng từ chối khung hình không có khuôn mặt | 1 |
+| `python -B verify_backend_qa.py` | Maven Verify ngoại tuyến với PostgreSQL tạm và trạng thái OCR của stack QA | 0 |
+
+Để chạy `verify_backend_qa.py`, cần có JDK 17, Maven đã tải các phụ thuộc của profile `postgres-integration`, Docker và cổng 8081 trống. Script dùng đường dẫn nội bộ `/api/v1/health` của OCR qua Nginx chỉ mở ở 127.0.0.1. PostgreSQL thử nghiệm dùng cổng cục bộ ngẫu nhiên. Script đóng hai container tạm khi kết thúc. Xem kết quả trong `qa-verify.log`.
+
+Backend giới hạn 5 lần đăng ký trong 15 phút theo địa chỉ kết nối. Chia các kịch bản thành hai lượt và chờ hết cửa sổ giới hạn nếu nhận 429. Không đưa số bước tạo tài khoản vào thống kê số nghiệp vụ độc lập.
 
 ### Thu tiền
 
@@ -122,8 +155,8 @@ Tác vụ kiểm tra tối đa 20 lệnh mỗi lượt, nghỉ 30 giây giữa c
 
 ## Tài liệu thiết kế
 
-Tải các tệp HTML về máy và mở bằng trình duyệt để xem sơ đồ tương tác.
-
-- [Kiến trúc hệ thống](srs/01-diagram-design-kien-truc-he-thong.html)
-- [Bố trí mặt bằng](srs/02-floorplan-cau-truc-du-an.html)
-- [Đặc tả tương tác](srs/03-archify-tai-lieu-tuong-tac.html)
+- [Đặc tả yêu cầu phần mềm](srs/README.md)
+- [Kiến trúc hệ thống](srs/SRS-01-tong-quan-va-kien-truc.md)
+- [Sơ đồ luồng và trạng thái](srs/SRS-03-so-do-luong-va-state-machine.md)
+- [Kiểm thử giao dịch](KIEM-THU-DOT-3.md)
+- [Kịch bản demo](BAO-VE-2026-12-29.md)

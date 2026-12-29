@@ -1,0 +1,8 @@
+# Temporary override for the isolated campushub-qa project only.
+services:
+  backend:
+    environment:
+      SPRING_PROFILES_ACTIVE: qa
+      PAYOS_SIMULATION_ENABLED: "true"
+      ORDER_REQUIRE_PAYMENT_FOR_FULFILLMENT: "true"
+      MQTT_ENABLED: "false"

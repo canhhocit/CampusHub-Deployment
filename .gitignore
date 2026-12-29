@@ -2,5 +2,27 @@
 .env.*
 !.env.example
 *.log
+qa-*-example.png
 .DS_Store
 Thumbs.db
+
+# Local credentials and generated files
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+/keys/
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+/qa-*.json
+/qa-*.csv
+/qa-*.zip
+/qa-*.dump
+/qa-*.sql
+/mosquitto/config/passwd
+/mosquitto/certs/
+/docs/daily-report/

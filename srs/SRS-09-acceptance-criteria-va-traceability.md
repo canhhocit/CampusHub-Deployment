@@ -71,4 +71,4 @@ Kiểm tra bằng Spring Boot, thanh toán MOCK và Chromium trên dữ liệu t
 | Đối soát | Tổng thu 3.300.000, nghĩa vụ 3.220.000, phí 80.000. Gửi yêu cầu vượt hạn mức trả 409, tự duyệt trả 403. Lệnh UNKNOWN tiếp tục khóa 80.000. Sau PAID, gửi xác nhận lần nữa trả 409. |
 | Chuyển đổi | Gọi lại các hàm nhập bút toán từ dữ liệu nguồn vẫn có đúng 10 dòng trong sổ. |
 
-Ca tự động `TreasuryPostgresTest` cần một PostgreSQL thử nghiệm riêng trên `127.0.0.1:55437`, database `srs31_it`, tài khoản `postgres` và biến `CH_TEST_PG_PASSWORD`. Bài test giả định dữ liệu Flyway mới. Các bài H2 không kiểm chứng trigger PostgreSQL.
+Chạy `mvn -B -Ppostgres-integration verify` trong backend để thực thi cả `TreasuryPostgresIT` và `PostgreSqlMigrationIT`. Đặt `CAMPUSHUB_TEST_DB_URL` trỏ tới PostgreSQL thử nghiệm mới ở `jdbc:postgresql://127.0.0.1:5432/campushub_test` (có thể đổi cổng), cùng `CAMPUSHUB_TEST_DB_USER` và `CAMPUSHUB_TEST_DB_PASSWORD`. Không dùng dữ liệu thật. Kiểm tra báo cáo trong `target/failsafe-reports`. Các bài H2 không kiểm chứng trigger PostgreSQL.
